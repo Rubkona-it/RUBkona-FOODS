@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="RUBkona FOODS local-first restaurant billing and management system">
+  <title>RUBkona FOODS — Billing</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <img src="assets/logo.svg" alt="RUBkona FOODS logo">
+        <div><strong>RUBkona</strong><span>FOODS</span></div>
+      </div>
+      <nav aria-label="Main navigation">
+        <button class="nav-item active" data-view="dashboard"><span>▦</span> Dashboard</button>
+        <button class="nav-item" data-view="pos"><span>⊕</span> New sale</button>
+        <button class="nav-item" data-view="orders"><span>▤</span> Orders</button>
+        <button class="nav-item" data-view="inventory"><span>◫</span> Inventory</button>
+        <button class="nav-item" data-view="customers"><span>♙</span> Customers</button>
+        <button class="nav-item" data-view="expenses"><span>↘</span> Expenses</button>
+        <button class="nav-item" data-view="reports"><span>⌁</span> Reports</button>
+        <button class="nav-item" data-view="settings"><span>⚙</span> Settings</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="sync-card"><span class="status-dot" id="syncDot"></span><div><strong id="syncLabel">Saved locally</strong><small id="syncDetail">Ready offline</small></div></div>
+        <button class="user-chip" id="roleButton"><span class="avatar">BO</span><span><strong id="currentUser">Benson Ojur</strong><small id="currentRole">Administrator</small></span><b>⌄</b></button>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menuButton" aria-label="Open menu">☰</button>
+        <div><h1 id="pageTitle">Good afternoon</h1><p id="pageSubtitle">Here is today’s restaurant snapshot.</p></div>
+        <div class="topbar-actions">
+          <div class="connection" id="connectionBadge"><span></span><b>Online</b></div>
+          <button class="icon-button" id="installButton" aria-label="Install app" title="Install app" hidden>⇩</button>
+          <button class="primary compact" data-go="pos">＋ New sale</button>
+        </div>
+      </header>
+
+      <main>
+        <section class="view active" id="view-dashboard">
+          <div class="metric-grid">
+            <article class="metric featured"><div class="metric-top"><span>Today’s revenue</span><i>UGX</i></div><strong id="metricRevenue">0</strong><small id="revenueTrend">No completed sales yet</small></article>
+            <article class="metric"><div class="metric-top"><span>Orders</span><i class="soft-orange">▤</i></div><strong id="metricOrders">0</strong><small id="orderTrend">Today</small></article>
+            <article class="metric"><div class="metric-top"><span>Average order</span><i class="soft-green">↗</i></div><strong id="metricAverage">0</strong><small>Today’s completed sales</small></article>
+            <article class="metric"><div class="metric-top"><span>Credit outstanding</span><i class="soft-purple">◷</i></div><strong id="metricCredit">0</strong><small id="creditCount">0 open credit sales</small></article>
+          </div>
+          <div class="dashboard-grid">
+            <article class="panel sales-panel"><div class="panel-head"><div><h2>Sales overview</h2><p>Revenue from the last 7 days</p></div><span class="pill">7 days</span></div><div class="chart" id="salesChart" aria-label="Seven day sales bar chart"></div></article>
+            <article class="panel"><div class="panel-head"><div><h2>Payment mix</h2><p>Today’s collected revenue</p></div></div><div id="paymentMix" class="payment-mix"></div></article>
+            <article class="panel recent-panel"><div class="panel-head"><div><h2>Recent orders</h2><p>Latest transactions on this device</p></div><button class="text-button" data-go="orders">View all →</button></div><div class="table-wrap"><table><thead><tr><th>Receipt</th><th>Time</th><th>Customer</th><th>Payment</th><th>Total</th><th>Status</th></tr></thead><tbody id="recentOrdersBody"></tbody></table></div></article>
+            <article class="panel alerts-panel"><div class="panel-head"><div><h2>Stock alerts</h2><p>Items at or below reorder level</p></div><button class="text-button" data-go="inventory">Manage →</button></div><div id="stockAlerts" class="alert-list"></div></article>
+          </div>
+        </section>
+
+        <section class="view" id="view-pos">
+          <div class="pos-layout">
+            <div class="catalog-panel">
+              <div class="pos-toolbar"><label class="search"><span>⌕</span><input id="menuSearch" type="search" placeholder="Search food or drink…" autocomplete="off"></label><button class="secondary" id="holdOrder">Hold order</button></div>
+              <div class="category-row" id="categoryTabs"></div>
+              <div class="menu-grid" id="menuGrid"></div>
+            </div>
+            <aside class="cart-panel">
+              <div class="cart-head"><div><p>Current order</p><h2 id="orderNumber">New sale</h2></div><button class="icon-button danger-text" id="clearCart" title="Clear order">×</button></div>
+              <label class="field"><span>Customer</span><select id="orderCustomer"><option value="">Walk-in customer</option></select></label>
+              <div class="cart-items" id="cartItems"></div>
+              <div class="discount-row"><label>Discount</label><div><input id="discountValue" type="number" min="0" value="0"><select id="discountType"><option value="fixed">UGX</option><option value="percent">%</option></select></div></div>
+              <div class="totals"><div><span>Subtotal</span><b id="cartSubtotal">UGX 0</b></div><div><span>Discount</span><b id="cartDiscount">− UGX 0</b></div><div class="grand"><span>Total</span><strong id="cartTotal">UGX 0</strong></div></div>
+              <button class="primary pay-button" id="openPayment" disabled>Proceed to payment <span>→</span></button>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-orders">
+          <div class="section-actions"><label class="search wide"><span>⌕</span><input id="orderSearch" type="search" placeholder="Search receipt or customer…"></label><select id="orderStatusFilter" class="select-control"><option value="all">All statuses</option><option value="Paid">Paid</option><option value="Credit">Credit</option><option value="Held">Held</option></select></div>
+          <article class="panel"><div class="table-wrap"><table><thead><tr><th>Receipt</th><th>Date & time</th><th>Customer</th><th>Items</th><th>Payment</th><th>Total</th><th>Status</th><th></th></tr></thead><tbody id="ordersBody"></tbody></table></div></article>
+        </section>
+
+        <section class="view" id="view-inventory">
+          <div class="section-actions"><div><h2>Stock on hand</h2><p>Track ingredients, drinks and supplies.</p></div><button class="primary" id="addStockButton">＋ Add stock item</button></div>
+          <div class="metric-grid small"><article class="metric"><span>Inventory value</span><strong id="inventoryValue">UGX 0</strong></article><article class="metric"><span>Low stock</span><strong id="lowStockCount">0</strong></article><article class="metric"><span>Items tracked</span><strong id="stockItemCount">0</strong></article></div>
+          <article class="panel"><div class="table-wrap"><table><thead><tr><th>Item</th><th>Category</th><th>Quantity</th><th>Unit cost</th><th>Value</th><th>Status</th><th></th></tr></thead><tbody id="inventoryBody"></tbody></table></div></article>
+        </section>
+
+        <section class="view" id="view-customers">
+          <div class="section-actions"><div><h2>Customers</h2><p>Regular customers, purchase history and credit balances.</p></div><button class="primary" id="addCustomerButton">＋ Add customer</button></div>
+          <article class="panel"><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Telephone</th><th>Orders</th><th>Total spent</th><th>Credit balance</th><th></th></tr></thead><tbody id="customersBody"></tbody></table></div></article>
+        </section>
+
+        <section class="view" id="view-expenses">
+          <div class="section-actions"><div><h2>Expenses</h2><p>Record operating costs and purchases.</p></div><button class="primary" id="addExpenseButton">＋ Record expense</button></div>
+          <div class="metric-grid small"><article class="metric"><span>Today’s expenses</span><strong id="expenseToday">UGX 0</strong></article><article class="metric"><span>This month</span><strong id="expenseMonth">UGX 0</strong></article><article class="metric"><span>Entries</span><strong id="expenseCount">0</strong></article></div>
+          <article class="panel"><div class="table-wrap"><table><thead><tr><th>Date</th><th>Description</th><th>Category</th><th>Supplier / payee</th><th>Amount</th><th></th></tr></thead><tbody id="expensesBody"></tbody></table></div></article>
+        </section>
+
+        <section class="view" id="view-reports">
+          <div class="section-actions"><div><h2>Reports</h2><p>Sales, payments and item performance.</p></div><button class="secondary" id="exportCsvButton">⇩ Export sales CSV</button></div>
+          <div class="metric-grid small"><article class="metric"><span>Total revenue</span><strong id="reportRevenue">UGX 0</strong></article><article class="metric"><span>Total expenses</span><strong id="reportExpenses">UGX 0</strong></article><article class="metric"><span>Estimated net</span><strong id="reportNet">UGX 0</strong></article></div>
+          <div class="report-grid"><article class="panel"><div class="panel-head"><div><h2>Best sellers</h2><p>By quantity sold</p></div></div><div id="bestSellers"></div></article><article class="panel"><div class="panel-head"><div><h2>Collections</h2><p>Revenue by payment method</p></div></div><div id="allPaymentMix" class="payment-mix"></div></article></div>
+        </section>
+
+        <section class="view" id="view-settings">
+          <div class="settings-grid">
+            <article class="panel"><div class="panel-head"><div><h2>Restaurant profile</h2><p>Shown on receipts and reports.</p></div></div><label class="field"><span>Restaurant name</span><input value="RUBkona FOODS" disabled></label><label class="field"><span>Currency</span><input value="Ugandan Shillings (UGX)" disabled></label><label class="field"><span>Location</span><input id="restaurantLocation" placeholder="Enter restaurant address"></label><label class="field"><span>Telephone</span><input id="restaurantPhone" placeholder="Enter telephone number"></label><button class="primary" id="saveProfile">Save profile</button></article>
+            <article class="panel"><div class="panel-head"><div><h2>Data & backup</h2><p>Local-first storage for uninterrupted billing.</p></div></div><div class="setting-row"><div><strong>Offline storage</strong><small>Sales are saved on this device.</small></div><span class="badge paid">Active</span></div><div class="setting-row"><div><strong>Cloud sync</strong><small>Connect a production server in the next phase.</small></div><span class="badge held">Demo</span></div><div class="button-stack"><button class="secondary" id="backupButton">Download backup</button><label class="secondary file-label">Restore backup<input id="restoreInput" type="file" accept="application/json"></label><button class="danger-button" id="resetButton">Reset demo data</button></div></article>
+            <article class="panel"><div class="panel-head"><div><h2>User roles</h2><p>Preview permission-based access.</p></div></div><div class="role-list"><button class="role-option active" data-role="Administrator"><span class="avatar">AD</span><span><strong>Administrator</strong><small>Full access</small></span></button><button class="role-option" data-role="Manager"><span class="avatar green">MG</span><span><strong>Manager</strong><small>Reports, inventory and expenses</small></span></button><button class="role-option" data-role="Cashier"><span class="avatar orange">CA</span><span><strong>Cashier</strong><small>Sales and receipts</small></span></button></div></article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="paymentDialog" class="modal"><form method="dialog" id="paymentForm"><div class="modal-head"><div><p>Complete sale</p><h2>Payment</h2></div><button class="icon-button" value="cancel" aria-label="Close">×</button></div><div class="payment-total"><span>Amount due</span><strong id="paymentAmount">UGX 0</strong></div><fieldset><legend>Payment method</legend><div class="payment-options"><label><input type="radio" name="paymentMethod" value="Cash" checked><span>💵<b>Cash</b></span></label><label><input type="radio" name="paymentMethod" value="MTN MoMo"><span>📱<b>MTN MoMo</b></span></label><label><input type="radio" name="paymentMethod" value="Airtel Money"><span>📲<b>Airtel Money</b></span></label><label><input type="radio" name="paymentMethod" value="Card / Bank"><span>💳<b>Card / Bank</b></span></label><label><input type="radio" name="paymentMethod" value="Credit"><span>◷<b>Credit</b></span></label><label><input type="radio" name="paymentMethod" value="Split"><span>◒<b>Split</b></span></label></div></fieldset><label class="field cash-field" id="amountReceivedField"><span>Amount received</span><input id="amountReceived" type="number" min="0" inputmode="numeric"><small id="changeDue">Change: UGX 0</small></label><div id="splitFields" hidden><div class="form-row"><label class="field"><span>First method</span><select id="splitMethodOne"><option>Cash</option><option>MTN MoMo</option><option>Airtel Money</option><option>Card / Bank</option></select></label><label class="field"><span>First amount</span><input id="splitAmountOne" type="number" min="1" inputmode="numeric"></label></div><label class="field"><span>Second method</span><select id="splitMethodTwo"><option>MTN MoMo</option><option>Airtel Money</option><option>Card / Bank</option><option>Cash</option></select><small id="splitRemainder">Remainder: UGX 0</small></label></div><div class="modal-actions"><button class="secondary" value="cancel">Cancel</button><button class="primary" id="completePayment" type="submit" value="default">Complete & print receipt</button></div></form></dialog>
+
+  <dialog id="itemDialog" class="modal small-modal"><form method="dialog" id="itemForm"><div class="modal-head"><div><p>Free with selected stew</p><h2>Choose accompaniments</h2></div><button class="icon-button" value="cancel">×</button></div><div class="check-grid" id="accompanimentOptions"></div><div class="modal-actions"><button class="secondary" value="cancel">Cancel</button><button class="primary" id="addStewButton" type="submit" value="default">Add to order</button></div></form></dialog>
+
+  <dialog id="formDialog" class="modal small-modal"><form method="dialog" id="dynamicForm"><div class="modal-head"><div><p id="formEyebrow">New record</p><h2 id="formTitle">Add item</h2></div><button class="icon-button" value="cancel">×</button></div><div id="formFields"></div><div class="modal-actions"><button class="secondary" value="cancel">Cancel</button><button class="primary" id="formSubmit" type="submit" value="default">Save</button></div></form></dialog>
+
+  <dialog id="receiptDialog" class="receipt-modal"><div id="receiptContent"></div><div class="receipt-actions"><button class="secondary" id="closeReceipt">Close</button><button class="primary" id="printReceipt">Print / Save PDF</button></div></dialog>
+  <script src="app.js"></script>
+</body>
+</html>

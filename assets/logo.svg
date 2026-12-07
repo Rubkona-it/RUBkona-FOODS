@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="RUBkona FOODS">
+  <rect width="128" height="128" rx="30" fill="#111827"/>
+  <path d="M34 29h39c18 0 30 9 30 24 0 11-6 19-17 23l21 25H79L61 78h-4v23H34V29zm23 18v14h15c5 0 8-3 8-7s-3-7-8-7H57z" fill="#fff"/>
+  <circle cx="96" cy="32" r="12" fill="#f59e0b"/>
+  <path d="M89 33c7-2 12-7 15-14 1 9-2 16-10 21" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+</svg>
