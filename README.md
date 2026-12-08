@@ -1,6 +1,18 @@
-# RUBkona FOODS Restaurant Billing System — Version 1
+# RUBkona FOODS Restaurant Billing System — Version 1.1
 
 A mobile-first, local-first restaurant billing prototype built with plain HTML, CSS and JavaScript. No server or installation package is required for the demo.
+
+## Version 1.1 additions
+
+- Editable MTN MoMo and Airtel Money merchant codes in Settings, with the relevant code shown during payment and on receipts.
+- First-run Administrator setup and secure sign-in using salted PBKDF2-SHA256 password hashes (passwords are never stored in plain text).
+- Role-based permissions for Administrator, Manager and Cashier.
+- Option B account control: only an Administrator can create, modify, activate or deactivate user accounts.
+- Temporary sign-in lock after five failed attempts and a per-session sign-out control.
+- Cashier name captured on new receipts for accountability.
+- Existing local sales, restaurant location and phone details are migrated without being reset. “Reset demo data” also preserves the restaurant profile, merchant codes and user accounts.
+
+> **Security scope:** This remains a static, local-first application. Authentication and permissions protect the normal application workflow on each configured device, but production multi-device security and shared user accounts require a trusted server and database.
 
 ## Run it
 
